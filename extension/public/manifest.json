@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "JobTrail — Job Application Tracker",
+  "version": "1.0.0",
+  "description": "Track your job applications, manage your pipeline, and land your next role faster.",
+  "permissions": ["storage", "activeTab", "tabs", "contextMenus", "scripting"],
+  "icons": {
+    "16":  "icons/jobtrail-16.png",
+    "32":  "icons/jobtrail-32.png",
+    "48":  "icons/jobtrail-48.png",
+    "128": "icons/jobtrail-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16":  "icons/jobtrail-16.png",
+      "32":  "icons/jobtrail-32.png",
+      "48":  "icons/jobtrail-48.png",
+      "128": "icons/jobtrail-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dashboard.html", "welcome.html", "assets/*", "icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

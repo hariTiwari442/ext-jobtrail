@@ -1,0 +1,10 @@
+{
+  "name": "job-hunt-tracker",
+  "private": true,
+  "workspaces": ["extension", "backend"],
+  "scripts": {
+    "dev:extension": "npm run dev --workspace=extension",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build:extension": "npm run build --workspace=extension"
+  }
+}

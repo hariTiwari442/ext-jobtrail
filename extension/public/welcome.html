@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Welcome to JobTrail</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0d18;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    .page { max-width: 720px; margin: 0 auto; padding: 60px 24px 80px; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; margin-bottom: 56px; }
+    .logo {
+      width: 72px; height: 72px; border-radius: 22px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 900; color: white;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 48px rgba(99,102,241,0.45);
+    }
+    .hero h1 { font-size: 40px; font-weight: 900; color: white; margin-bottom: 12px; }
+    .hero h1 span { color: #a5b4fc; }
+    .hero p { font-size: 17px; color: #6b7280; line-height: 1.6; max-width: 480px; margin: 0 auto 32px; }
+    .open-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #6366f1, #7c3aed); color: white;
+      font-size: 15px; font-weight: 700;
+      box-shadow: 0 6px 24px rgba(99,102,241,0.4);
+      text-decoration: none;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 11px; font-weight: 700; color: #6366f1;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+
+    /* ── Features ── */
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 48px; }
+    .feature {
+      padding: 20px; border-radius: 16px;
+      background: #111118; border: 1px solid rgba(255,255,255,0.07);
+    }
+    .feature-icon { font-size: 24px; margin-bottom: 12px; }
+    .feature h3 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 4px; }
+    .feature p { font-size: 13px; color: #6b7280; line-height: 1.5; }
+
+    /* ── Steps ── */
+    .steps { margin-bottom: 48px; }
+    .step {
+      display: flex; gap: 20px; align-items: flex-start;
+      padding: 24px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 900; color: white;
+    }
+    .step h3 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 4px; }
+    .step p { font-size: 13px; color: #6b7280; line-height: 1.6; }
+    .tip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+      padding: 6px 12px; border-radius: 8px;
+      background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+      font-size: 12px; color: #a5b4fc; font-weight: 600;
+    }
+
+    /* ── Pin reminder ── */
+    .pin-box {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 20px 24px; border-radius: 16px;
+      background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
+      margin-bottom: 48px;
+    }
+    .pin-box .icon { font-size: 28px; flex-shrink: 0; }
+    .pin-box h3 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 4px; }
+    .pin-box p { font-size: 13px; color: #6b7280; line-height: 1.6; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 48px 0; }
+
+    /* ── Footer ── */
+    .footer { text-align: center; }
+    .footer h2 { font-size: 26px; font-weight: 900; color: white; margin-bottom: 8px; }
+    .footer p { font-size: 15px; color: #6b7280; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="logo">JT</div>
+    <h1>Welcome to <span>JobTrail</span></h1>
+    <p>Your job hunt, organized. Save jobs, track your pipeline, and land your next role faster.</p>
+    <a href="dashboard.html" class="open-btn">🗂️ Start Using JobTrail</a>
+  </div>
+
+  <!-- Pin reminder -->
+  <div class="pin-box">
+    <div class="icon">📌</div>
+    <div>
+      <h3>First — pin JobTrail to your toolbar</h3>
+      <p>Click the 🧩 puzzle icon in Chrome → find <strong style="color:#e5e7eb;">JobTrail</strong> → click the pin. This keeps it one click away while you browse jobs.</p>
+    </div>
+  </div>
+
+  <!-- What's inside -->
+  <div class="section-title">✦ What's included</div>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">💼</div>
+      <h3>Save any job in one click</h3>
+      <p>Right-click any job listing and save it. Title is auto-detected from the page.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🗂️</div>
+      <h3>Kanban pipeline board</h3>
+      <p>Drag and drop jobs across stages — Wishlist, Applied, Interview, Offer, Rejected.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📊</div>
+      <h3>Analytics & insights</h3>
+      <p>Track your response rate, interview rate and weekly application activity.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">✨</div>
+      <h3>AI tools — coming soon</h3>
+      <p>Cover letter generator, interview prep and resume tips powered by Claude AI.</p>
+    </div>
+  </div>
+
+  <hr/>
+
+  <!-- How it works -->
+  <div class="section-title">✦ How to use it</div>
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Go to any job listing</h3>
+        <p>Open LinkedIn, Indeed, Glassdoor, Naukri, or any company careers page. Find a job you're interested in.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Right-click → Save to JobTrail</h3>
+        <p>Right-click anywhere on the page. In the context menu you'll see <strong style="color:#a5b4fc;">💼 Save to JobTrail</strong>. Click it.</p>
+        <div class="tip">🖱️ Right-click on the page → Save to JobTrail</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>Confirm the details</h3>
+        <p>A popup appears with the job title pre-filled. Add the company name, pick a status (Wishlist, Applied etc.) and hit <strong style="color:#a5b4fc;">Save Job</strong>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h3>Open the Dashboard to manage everything</h3>
+        <p>Click the JobTrail icon in your toolbar → <strong style="color:#a5b4fc;">Dashboard →</strong> to see all your saved jobs. Use the Kanban view to drag jobs between stages as your applications progress.</p>
+        <div class="tip">📊 Extension icon → Dashboard →</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h3>Track your progress in Analytics</h3>
+        <p>Once you've applied to a few jobs, open the Analytics tab to see your response rate, interview rate and weekly activity chart.</p>
+        <div class="tip">📈 Dashboard → Analytics tab</div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr/>
+
+  <!-- Footer CTA -->
+  <div class="footer">
+    <h2>You're all set 🎉</h2>
+    <p>Start by saving your first job — it takes under 10 seconds.</p>
+    <a href="dashboard.html" class="open-btn">🗂️ Start Using JobTrail</a>
+  </div>
+
+</div>
+
+</body>
+</html>

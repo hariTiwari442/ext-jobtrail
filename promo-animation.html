@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>JobTrail — Promo Animation</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+
+    .stage {
+      width:1280px; height:720px; background:#0d0d18;
+      position:relative; overflow:hidden;
+    }
+
+    /* ── Orbs ── */
+    .orb {
+      position:absolute; border-radius:50%;
+      filter:blur(80px); pointer-events:none;
+      transition: opacity 1s ease;
+    }
+
+    /* ── All scenes ── */
+    .scene { position:absolute; inset:0; opacity:0; transition:opacity 0.6s ease; pointer-events:none; }
+    .scene.active { opacity:1; pointer-events:all; }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      position:absolute; bottom:0; left:0; height:3px;
+      background:linear-gradient(90deg,#6366f1,#8b5cf6);
+      transition:width 0.1s linear; z-index:100;
+    }
+
+    /* ── Scene indicators ── */
+    .dots {
+      position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+      display:flex; gap:8px; z-index:100;
+    }
+    .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.2); transition:all 0.3s; }
+    .dot.active { background:#6366f1; width:20px; }
+
+    /* ══ SCENE 0 — Intro ══ */
+    #scene-intro {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center;
+    }
+    #scene-intro .logo-box {
+      width:96px; height:96px; border-radius:28px;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px; font-weight:900; color:white;
+      box-shadow:0 0 60px rgba(99,102,241,0.5);
+      margin-bottom:32px;
+      animation:pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 40px rgba(99,102,241,0.4)} 50%{box-shadow:0 0 80px rgba(99,102,241,0.7)} }
+    #scene-intro h1 { font-size:64px; font-weight:900; color:white; margin-bottom:12px; }
+    #scene-intro h1 span { background:linear-gradient(135deg,#6366f1,#8b5cf6,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    #scene-intro p { font-size:22px; color:#4b5563; font-weight:400; margin-bottom:40px; }
+    #scene-intro .tagline-pills { display:flex; gap:12px; justify-content:center; }
+    #scene-intro .pill {
+      padding:8px 20px; border-radius:20px; font-size:14px; font-weight:600;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#9ca3af;
+    }
+
+    /* ══ SCENE 1 — Right-click save ══ */
+    #scene-save .browser {
+      position:absolute; top:40px; left:50%; transform:translateX(-50%);
+      width:1000px; height:580px; background:#1a1a2e;
+      border-radius:12px; border:1px solid rgba(255,255,255,0.08);
+      overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,0.5);
+    }
+    #scene-save .browser-bar {
+      height:44px; background:#111118; border-bottom:1px solid rgba(255,255,255,0.06);
+      display:flex; align-items:center; padding:0 16px; gap:10px;
+    }
+    #scene-save .bdot { width:10px; height:10px; border-radius:50%; }
+    #scene-save .burl {
+      flex:1; height:28px; background:rgba(255,255,255,0.05);
+      border-radius:6px; border:1px solid rgba(255,255,255,0.07);
+      display:flex; align-items:center; padding:0 12px; font-size:11px; color:#4b5563;
+    }
+    #scene-save .page { display:flex; height:calc(100% - 44px); }
+    #scene-save .sidebar {
+      width:260px; border-right:1px solid rgba(255,255,255,0.06);
+      padding:16px; background:#111118;
+    }
+    #scene-save .job-item { padding:10px; border-radius:8px; margin-bottom:6px; border:1px solid transparent; cursor:pointer; }
+    #scene-save .job-item.sel { background:rgba(99,102,241,0.1); border-color:rgba(99,102,241,0.2); }
+    #scene-save .ji-title { font-size:12px; font-weight:700; color:#e5e7eb; }
+    #scene-save .ji-co { font-size:11px; color:#6b7280; margin-top:2px; }
+    #scene-save .detail { flex:1; padding:32px; }
+    #scene-save .d-title { font-size:22px; font-weight:900; color:white; margin-bottom:6px; }
+    #scene-save .d-co { font-size:14px; color:#9ca3af; margin-bottom:20px; }
+    #scene-save .d-line { height:10px; background:rgba(255,255,255,0.06); border-radius:4px; margin-bottom:10px; }
+
+    /* Context menu */
+    #scene-save .ctx {
+      position:absolute; background:#1e1e2e; border:1px solid rgba(255,255,255,0.12);
+      border-radius:10px; padding:6px 0; min-width:210px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.6);
+      opacity:0; transform:scale(0.95) translateY(-4px);
+      transition:opacity 0.25s, transform 0.25s;
+      z-index:50;
+    }
+    #scene-save .ctx.show { opacity:1; transform:scale(1) translateY(0); }
+    #scene-save .ctx-item { padding:9px 16px; font-size:13px; color:#9ca3af; }
+    #scene-save .ctx-item.hl { background:rgba(99,102,241,0.15); color:#a5b4fc; font-weight:700; }
+    #scene-save .ctx-div { height:1px; background:rgba(255,255,255,0.06); margin:4px 0; }
+
+    /* Save popup */
+    #scene-save .sp {
+      position:absolute; width:320px; border-radius:16px; overflow:hidden;
+      background:#13131f; box-shadow:0 8px 40px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.08);
+      opacity:0; transform:translateY(10px) scale(0.97);
+      transition:opacity 0.3s, transform 0.3s; z-index:60;
+    }
+    #scene-save .sp.show { opacity:1; transform:translateY(0) scale(1); }
+    #scene-save .sp-bar { height:3px; background:linear-gradient(90deg,#6366f1,#8b5cf6); }
+    #scene-save .sp-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; }
+    #scene-save .sp-logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:white; }
+    #scene-save .sp-body { padding:0 16px 16px; display:flex; flex-direction:column; gap:10px; }
+    #scene-save .sp-label { font-size:10px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:5px; }
+    #scene-save .sp-input { width:100%; padding:9px 12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#e5e7eb; font-size:13px; font-family:inherit; }
+    #scene-save .sp-btns { display:flex; gap:8px; margin-top:4px; }
+    #scene-save .sp-cancel { flex:1; padding:9px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:#6b7280; font-size:13px; font-weight:600; text-align:center; }
+    #scene-save .sp-save { flex:2; padding:9px; border-radius:10px; background:linear-gradient(135deg,#6366f1,#7c3aed); color:white; font-size:13px; font-weight:700; text-align:center; box-shadow:0 4px 12px rgba(99,102,241,0.35); cursor:pointer; }
+
+    /* Toast */
+    #scene-save .toast {
+      position:absolute; bottom:60px; right:60px;
+      background:linear-gradient(135deg,#6366f1,#7c3aed); color:white;
+      padding:12px 20px; border-radius:12px; font-size:14px; font-weight:700;
+      box-shadow:0 4px 20px rgba(99,102,241,0.4);
+      opacity:0; transform:translateY(8px);
+      transition:opacity 0.3s, transform 0.3s;
+    }
+    #scene-save .toast.show { opacity:1; transform:translateY(0); }
+
+    /* Caption bar */
+    .caption {
+      position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+      white-space:nowrap;
+    }
+    .caption h2 { font-size:28px; font-weight:900; color:white; text-align:center; margin-bottom:4px; }
+    .caption p { font-size:15px; color:#6b7280; text-align:center; }
+
+    /* ══ SCENE 2 — Kanban drag ══ */
+    #scene-kanban .dash {
+      position:absolute; top:30px; left:50%; transform:translateX(-50%);
+      width:1100px; height:580px; background:#111118;
+      border-radius:16px; border:1px solid rgba(255,255,255,0.07);
+      display:flex; overflow:hidden;
+      box-shadow:0 24px 80px rgba(0,0,0,0.5);
+    }
+    #scene-kanban .sb {
+      width:180px; background:#0d0d18; border-right:1px solid rgba(255,255,255,0.06);
+      display:flex; flex-direction:column; flex-shrink:0;
+    }
+    #scene-kanban .sb-top { padding:18px 14px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; gap:10px; }
+    #scene-kanban .sb-logo { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:white; }
+    #scene-kanban .sb-nav { padding:10px 6px; }
+    #scene-kanban .sbi { padding:9px 10px; border-radius:9px; margin-bottom:2px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px; }
+    #scene-kanban .sbi.a { background:rgba(99,102,241,0.15); color:#a5b4fc; border:1px solid rgba(99,102,241,0.2); }
+    #scene-kanban .sbi:not(.a) { color:#374151; }
+    #scene-kanban .main { flex:1; display:flex; flex-direction:column; }
+    #scene-kanban .mh { height:52px; background:#0d0d18; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between; padding:0 20px; flex-shrink:0; }
+    #scene-kanban .mh-title { font-size:15px; font-weight:800; color:white; }
+    #scene-kanban .add { padding:7px 14px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#7c3aed); color:white; font-size:12px; font-weight:700; }
+    #scene-kanban .board { display:flex; gap:14px; padding:20px; flex:1; overflow:hidden; }
+    #scene-kanban .col { flex-shrink:0; width:175px; }
+    #scene-kanban .ch { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    #scene-kanban .cdot { width:7px; height:7px; border-radius:50%; }
+    #scene-kanban .cname { font-size:11px; font-weight:700; color:#6b7280; margin-left:6px; }
+    #scene-kanban .ccnt { font-size:10px; background:rgba(255,255,255,0.05); color:#4b5563; padding:2px 7px; border-radius:8px; }
+    #scene-kanban .card { background:#1a1a2e; border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:10px; margin-bottom:7px; }
+    #scene-kanban .card.drag { border-color:rgba(99,102,241,0.5); box-shadow:0 8px 24px rgba(99,102,241,0.25); opacity:0; }
+    #scene-kanban .ct { font-size:11px; font-weight:700; color:#e5e7eb; margin-bottom:3px; line-height:1.3; }
+    #scene-kanban .cc { font-size:10px; color:#4b5563; }
+    #scene-kanban .drop-zone { border:2px dashed rgba(99,102,241,0.35); border-radius:10px; min-height:60px; display:flex; align-items:center; justify-content:center; background:rgba(99,102,241,0.05); transition:all 0.3s; }
+    #scene-kanban .drop-zone.lit { border-color:rgba(99,102,241,0.6); background:rgba(99,102,241,0.1); }
+    #scene-kanban .drop-zone span { font-size:11px; color:rgba(99,102,241,0.5); }
+
+    /* Flying card */
+    #scene-kanban .flying-card {
+      position:absolute; width:155px; background:#1a1a2e;
+      border:1px solid rgba(99,102,241,0.5); border-radius:10px; padding:10px;
+      box-shadow:0 12px 32px rgba(99,102,241,0.3); z-index:50;
+      pointer-events:none; transform:rotate(2deg);
+      transition:left 0.8s cubic-bezier(0.34,1.56,0.64,1), top 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* ══ SCENE 3 — Analytics ══ */
+    #scene-analytics .dash {
+      position:absolute; top:30px; left:50%; transform:translateX(-50%);
+      width:1100px; height:580px; background:#111118;
+      border-radius:16px; border:1px solid rgba(255,255,255,0.07);
+      display:flex; overflow:hidden;
+      box-shadow:0 24px 80px rgba(0,0,0,0.5);
+    }
+    #scene-analytics .sb {
+      width:180px; background:#0d0d18; border-right:1px solid rgba(255,255,255,0.06);
+      flex-shrink:0; display:flex; flex-direction:column;
+    }
+    #scene-analytics .sb-top { padding:18px 14px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; gap:10px; }
+    #scene-analytics .sb-logo { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:white; }
+    #scene-analytics .sb-nav { padding:10px 6px; }
+    #scene-analytics .sbi { padding:9px 10px; border-radius:9px; margin-bottom:2px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px; }
+    #scene-analytics .sbi.a { background:rgba(99,102,241,0.15); color:#a5b4fc; border:1px solid rgba(99,102,241,0.2); }
+    #scene-analytics .sbi:not(.a) { color:#374151; }
+    #scene-analytics .main { flex:1; display:flex; flex-direction:column; }
+    #scene-analytics .mh { height:52px; background:#0d0d18; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; padding:0 20px; }
+    #scene-analytics .mh-title { font-size:15px; font-weight:800; color:white; }
+    #scene-analytics .body { padding:20px; display:flex; flex-direction:column; gap:16px; flex:1; }
+    #scene-analytics .stat-row { display:flex; gap:12px; }
+    #scene-analytics .stat { flex:1; background:#0d0d18; border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:16px; }
+    #scene-analytics .sl { font-size:9px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+    #scene-analytics .sv { font-size:28px; font-weight:900; }
+    #scene-analytics .charts { display:flex; gap:12px; flex:1; }
+    #scene-analytics .chart { flex:1; background:#0d0d18; border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:16px; }
+    #scene-analytics .ct { font-size:12px; font-weight:700; color:#9ca3af; margin-bottom:12px; }
+    #scene-analytics .brow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    #scene-analytics .blbl { font-size:10px; color:#6b7280; width:55px; flex-shrink:0; }
+    #scene-analytics .btrack { flex:1; height:7px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
+    #scene-analytics .bfill { height:100%; border-radius:3px; transition:width 1s ease; }
+    #scene-analytics .bcnt { font-size:10px; color:#9ca3af; width:16px; text-align:right; }
+    #scene-analytics .wbars { display:flex; align-items:flex-end; gap:6px; height:80px; }
+    #scene-analytics .wb { flex:1; border-radius:3px 3px 0 0; transition:height 1s ease; }
+    #scene-analytics .funnel { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    #scene-analytics .fi { padding:7px 14px; border-radius:7px; font-size:11px; font-weight:700; }
+
+    /* ══ SCENE 4 — Outro ══ */
+    #scene-outro {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center;
+    }
+    #scene-outro .logo-box {
+      width:80px; height:80px; border-radius:24px;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; font-weight:900; color:white;
+      box-shadow:0 0 50px rgba(99,102,241,0.5);
+      margin-bottom:24px;
+    }
+    #scene-outro h1 { font-size:52px; font-weight:900; color:white; margin-bottom:8px; }
+    #scene-outro h1 span { background:linear-gradient(135deg,#6366f1,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    #scene-outro p { font-size:18px; color:#4b5563; margin-bottom:36px; }
+    #scene-outro .cta {
+      padding:14px 40px; border-radius:14px;
+      background:linear-gradient(135deg,#6366f1,#7c3aed); color:white;
+      font-size:16px; font-weight:700;
+      box-shadow:0 6px 24px rgba(99,102,241,0.4);
+    }
+    #scene-outro .sub { margin-top:16px; font-size:13px; color:#374151; }
+
+    /* Controls */
+    .controls { display:flex; align-items:center; gap:16px; margin-top:20px; }
+    .ctrl-btn {
+      padding:10px 24px; border-radius:10px; border:none; cursor:pointer;
+      background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3);
+      color:#a5b4fc; font-size:13px; font-weight:700;
+      transition:background 0.15s;
+    }
+    .ctrl-btn:hover { background:rgba(99,102,241,0.25); }
+    .ctrl-btn.primary { background:linear-gradient(135deg,#6366f1,#7c3aed); border-color:transparent; color:white; }
+    .scene-name { color:#4b5563; font-size:12px; font-weight:600; min-width:160px; text-align:center; }
+  </style>
+</head>
+<body>
+
+<!-- Stage -->
+<div class="stage" id="stage">
+
+  <!-- Orbs -->
+  <div class="orb" id="orb1" style="width:600px;height:600px;background:rgba(99,102,241,0.12);top:-150px;right:-100px;"></div>
+  <div class="orb" id="orb2" style="width:400px;height:400px;background:rgba(139,92,246,0.08);bottom:-100px;left:-50px;"></div>
+
+  <!-- ══ INTRO ══ -->
+  <div class="scene active" id="scene-intro">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div class="logo-box">JT</div>
+      <h1>Job<span>Trail</span></h1>
+      <p>Your job hunt, organized.</p>
+      <div class="tagline-pills">
+        <div class="pill">💼 Save jobs</div>
+        <div class="pill">🗂️ Track pipeline</div>
+        <div class="pill">📊 Analytics</div>
+        <div class="pill">✨ AI tools</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCENE 1 — Save ══ -->
+  <div class="scene" id="scene-save">
+    <div class="orb" style="width:400px;height:400px;background:rgba(99,102,241,0.1);top:-100px;right:0;filter:blur(60px);"></div>
+
+    <!-- Browser -->
+    <div class="browser">
+      <div class="browser-bar">
+        <div class="bdot" style="background:#ef4444;"></div>
+        <div class="bdot" style="background:#f59e0b;"></div>
+        <div class="bdot" style="background:#10b981;"></div>
+        <div class="burl">🔒 linkedin.com/jobs/view/senior-frontend-engineer-stripe</div>
+      </div>
+      <div class="page">
+        <div class="sidebar">
+          <div style="font-size:10px;font-weight:700;color:#4b5563;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Jobs for you</div>
+          <div class="job-item sel"><div class="ji-title">Senior Frontend Eng.</div><div class="ji-co">Stripe · Remote</div></div>
+          <div class="job-item"><div class="ji-title">Full Stack Developer</div><div class="ji-co">Vercel · Remote</div></div>
+          <div class="job-item"><div class="ji-title">React Engineer</div><div class="ji-co">Figma · NYC</div></div>
+          <div class="job-item"><div class="ji-title">SWE II</div><div class="ji-co">Google · Remote</div></div>
+        </div>
+        <div class="detail">
+          <div class="d-title">Senior Frontend Engineer</div>
+          <div class="d-co">Stripe · Remote · 3 days ago · 89 applicants</div>
+          <div style="display:flex;margin-bottom:20px;">
+            <div style="padding:8px 18px;border-radius:20px;background:#635bff;color:white;font-size:12px;font-weight:700;margin-right:8px;">✓ Easy Apply</div>
+            <div style="padding:8px 18px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);color:#6b7280;font-size:12px;">Save</div>
+          </div>
+          <div class="d-line" style="width:88%;"></div>
+          <div class="d-line" style="width:72%;"></div>
+          <div class="d-line" style="width:81%;margin-top:14px;"></div>
+          <div class="d-line" style="width:65%;"></div>
+          <div class="d-line" style="width:75%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context menu -->
+    <div class="ctx" id="ctx" style="top:220px;right:320px;">
+      <div class="ctx-item">Open in new tab</div>
+      <div class="ctx-item">Save page as…</div>
+      <div class="ctx-div"></div>
+      <div class="ctx-item hl">💼 Save to JobTrail</div>
+      <div class="ctx-div"></div>
+      <div class="ctx-item">Inspect</div>
+    </div>
+
+    <!-- Save popup -->
+    <div class="sp" id="sp" style="bottom:80px;right:80px;">
+      <div class="sp-bar"></div>
+      <div class="sp-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="sp-logo">JT</div>
+          <span style="font-size:13px;font-weight:700;color:white;">Save to JobTrail</span>
+        </div>
+        <span style="color:#4b5563;font-size:18px;cursor:pointer;">×</span>
+      </div>
+      <div class="sp-body">
+        <div><div class="sp-label">Job Title</div><div class="sp-input" id="sp-title"></div></div>
+        <div><div class="sp-label">Company</div><div class="sp-input" id="sp-co"></div></div>
+        <div><div class="sp-label">Status</div><div class="sp-input" style="color:#9ca3af;">Wishlist ▾</div></div>
+        <div class="sp-btns">
+          <div class="sp-cancel">Cancel</div>
+          <div class="sp-save" id="sp-save-btn">Save Job →</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="save-toast">✓ Job saved to your tracker!</div>
+
+    <div class="caption">
+      <h2>Save any job in one click</h2>
+      <p>Right-click any job listing and save it instantly — title auto-detected</p>
+    </div>
+  </div>
+
+  <!-- ══ SCENE 2 — Kanban ══ -->
+  <div class="scene" id="scene-kanban">
+    <div class="dash">
+      <div class="sb">
+        <div class="sb-top">
+          <div class="sb-logo">JT</div>
+          <div style="font-size:12px;font-weight:800;color:white;">JobTrail</div>
+        </div>
+        <div style="padding:14px;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <div style="font-size:24px;font-weight:900;color:white;">12</div>
+          <div style="font-size:10px;color:#4b5563;">jobs tracked</div>
+        </div>
+        <div class="sb-nav">
+          <div class="sbi">☰ All Jobs</div>
+          <div class="sbi a">⬜ Kanban</div>
+          <div class="sbi">📊 Analytics</div>
+          <div class="sbi">✨ AI Tools</div>
+        </div>
+      </div>
+      <div class="main">
+        <div class="mh">
+          <div class="mh-title">Kanban Board</div>
+          <div class="add">+ Add Job</div>
+        </div>
+        <div class="board">
+          <!-- Wishlist -->
+          <div class="col" id="col-wish">
+            <div class="ch"><div style="display:flex;align-items:center;"><div class="cdot" style="background:#60a5fa;"></div><span class="cname">Wishlist</span></div><span class="ccnt">3</span></div>
+            <div class="card"><div class="ct">Senior React Dev</div><div class="cc">Airbnb · Remote</div></div>
+            <div class="card"><div class="ct">Frontend Eng.</div><div class="cc">Figma · NYC</div></div>
+          </div>
+          <!-- Applied -->
+          <div class="col" id="col-app">
+            <div class="ch"><div style="display:flex;align-items:center;"><div class="cdot" style="background:#fbbf24;"></div><span class="cname">Applied</span></div><span class="ccnt" id="app-cnt">2</span></div>
+            <div class="card drag" id="drag-card"><div class="ct">Backend Dev</div><div class="cc">Netflix · Remote</div></div>
+            <div class="card"><div class="ct">Full Stack Eng.</div><div class="cc">Stripe · Remote</div></div>
+          </div>
+          <!-- Interview -->
+          <div class="col" id="col-int">
+            <div class="ch"><div style="display:flex;align-items:center;"><div class="cdot" style="background:#a78bfa;"></div><span class="cname">Interview</span></div><span class="ccnt" id="int-cnt">1</span></div>
+            <div class="drop-zone" id="drop-zone"><span>Drop here</span></div>
+            <div class="card"><div class="ct">Remote SWE</div><div class="cc">Google · Remote</div></div>
+          </div>
+          <!-- Offer -->
+          <div class="col">
+            <div class="ch"><div style="display:flex;align-items:center;"><div class="cdot" style="background:#34d399;"></div><span class="cname">Offer</span></div><span class="ccnt">1</span></div>
+            <div class="card" style="border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.04);"><div class="ct">Sr. Engineer</div><div class="cc">Vercel · Remote</div></div>
+          </div>
+          <!-- Rejected -->
+          <div class="col">
+            <div class="ch"><div style="display:flex;align-items:center;"><div class="cdot" style="background:#f87171;"></div><span class="cname">Rejected</span></div><span class="ccnt">1</span></div>
+            <div class="card" style="opacity:0.5;"><div class="ct">iOS Dev</div><div class="cc">Apple · Cupertino</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flying card -->
+    <div class="flying-card" id="flying" style="display:none;">
+      <div style="font-size:11px;font-weight:700;color:#e5e7eb;margin-bottom:3px;">Backend Dev</div>
+      <div style="font-size:10px;color:#4b5563;">Netflix · Remote</div>
+    </div>
+
+    <div class="caption">
+      <h2>Drag & drop your pipeline</h2>
+      <p>Move jobs between stages visually — your hunt at a glance</p>
+    </div>
+  </div>
+
+  <!-- ══ SCENE 3 — Analytics ══ -->
+  <div class="scene" id="scene-analytics">
+    <div class="dash">
+      <div class="sb">
+        <div class="sb-top">
+          <div class="sb-logo">JT</div>
+          <div style="font-size:12px;font-weight:800;color:white;">JobTrail</div>
+        </div>
+        <div class="sb-nav" style="padding-top:16px;">
+          <div class="sbi">☰ All Jobs</div>
+          <div class="sbi">⬜ Kanban</div>
+          <div class="sbi a">📊 Analytics</div>
+          <div class="sbi">✨ AI Tools</div>
+        </div>
+      </div>
+      <div class="main">
+        <div class="mh"><div class="mh-title">Analytics</div></div>
+        <div class="body">
+          <div class="stat-row">
+            <div class="stat"><div class="sl">Total Tracked</div><div class="sv" style="color:white;" id="an-total">0</div></div>
+            <div class="stat"><div class="sl">Response Rate</div><div class="sv" style="color:#60a5fa;" id="an-resp">0%</div></div>
+            <div class="stat"><div class="sl">Interview Rate</div><div class="sv" style="color:#a78bfa;" id="an-int">0%</div></div>
+            <div class="stat"><div class="sl">Offer Rate</div><div class="sv" style="color:#34d399;" id="an-off">0%</div></div>
+          </div>
+          <div class="charts">
+            <div class="chart">
+              <div class="ct">Status Breakdown</div>
+              <div class="brow"><div class="blbl" style="display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#60a5fa;display:inline-block;"></span>Wishlist</div><div class="btrack"><div class="bfill" id="b-wish" style="width:0%;background:#60a5fa;"></div></div><div class="bcnt">12</div></div>
+              <div class="brow"><div class="blbl" style="display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;display:inline-block;"></span>Applied</div><div class="btrack"><div class="bfill" id="b-app" style="width:0%;background:#fbbf24;"></div></div><div class="bcnt">7</div></div>
+              <div class="brow"><div class="blbl" style="display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block;"></span>Interview</div><div class="btrack"><div class="bfill" id="b-int" style="width:0%;background:#a78bfa;"></div></div><div class="bcnt">4</div></div>
+              <div class="brow"><div class="blbl" style="display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block;"></span>Offer</div><div class="btrack"><div class="bfill" id="b-off" style="width:0%;background:#34d399;"></div></div><div class="bcnt">1</div></div>
+            </div>
+            <div class="chart">
+              <div class="ct">Weekly Activity</div>
+              <div class="wbars">
+                <div class="wb" id="wb0" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb1" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb2" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb3" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb4" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb5" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb6" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+                <div class="wb" id="wb7" style="height:0%;background:linear-gradient(to top,#6366f1,#8b5cf6);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="chart" style="padding:14px 16px;">
+            <div class="ct" style="margin-bottom:10px;">Application Funnel</div>
+            <div class="funnel">
+              <div class="fi" style="background:rgba(96,165,250,0.1);color:#93c5fd;">24 Tracked</div>
+              <div style="color:#374151;font-size:18px;">→</div>
+              <div class="fi" style="background:rgba(251,191,36,0.1);color:#fcd34d;">7 Applied</div>
+              <div style="color:#374151;font-size:18px;">→</div>
+              <div class="fi" style="background:rgba(167,139,250,0.1);color:#c4b5fd;">4 Responded</div>
+              <div style="color:#374151;font-size:18px;">→</div>
+              <div class="fi" style="background:rgba(52,211,153,0.1);color:#6ee7b7;">1 Offer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <h2>Know exactly where you stand</h2>
+      <p>Response rate, interview rate, weekly activity — all in one place</p>
+    </div>
+  </div>
+
+  <!-- ══ OUTRO ══ -->
+  <div class="scene" id="scene-outro">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div class="logo-box">JT</div>
+      <h1>Job<span>Trail</span></h1>
+      <p>Stop losing track. Start landing offers.</p>
+      <div class="cta">Add to Chrome — It's Free</div>
+      <div class="sub">Available on Chrome Web Store</div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progress" style="width:0%;"></div>
+
+  <!-- Dots -->
+  <div class="dots" id="dots"></div>
+
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="ctrl-btn" onclick="prev()">← Prev</button>
+  <span class="scene-name" id="scene-name">Intro</span>
+  <button class="ctrl-btn" onclick="next()">Next →</button>
+  <button class="ctrl-btn primary" id="play-btn" onclick="togglePlay()">⏸ Pause</button>
+</div>
+
+<script>
+// ── Scene definitions ────────────────────────────────────────────────────────
+const SCENES = [
+  { id:'scene-intro',     name:'Intro',        duration:3500 },
+  { id:'scene-save',      name:'Save a Job',   duration:7000 },
+  { id:'scene-kanban',    name:'Kanban Board', duration:7000 },
+  { id:'scene-analytics', name:'Analytics',    duration:6000 },
+  { id:'scene-outro',     name:'Outro',        duration:4000 },
+]
+
+let current   = 0
+let playing   = true
+let timer     = null
+let progTimer = null
+let sceneStart= 0
+
+// ── Dots ─────────────────────────────────────────────────────────────────────
+const dotsEl = document.getElementById('dots')
+SCENES.forEach((_,i) => {
+  const d = document.createElement('div')
+  d.className = 'dot' + (i===0?' active':'')
+  d.onclick = () => goTo(i)
+  dotsEl.appendChild(d)
+})
+
+function updateDots() {
+  dotsEl.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active',i===current))
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function goTo(idx) {
+  clearTimeout(timer); cancelAnimationFrame(progTimer)
+  SCENES.forEach((s,i) => document.getElementById(s.id).classList.toggle('active', i===idx))
+  current = idx
+  document.getElementById('scene-name').textContent = SCENES[idx].name
+  updateDots()
+  runSceneAnimation(idx)
+  if (playing) scheduleNext()
+  sceneStart = performance.now()
+  animateProgress()
+}
+
+function next() { goTo((current+1) % SCENES.length) }
+function prev() { goTo((current-1+SCENES.length) % SCENES.length) }
+function scheduleNext() { timer = setTimeout(next, SCENES[current].duration) }
+
+function togglePlay() {
+  playing = !playing
+  document.getElementById('play-btn').textContent = playing ? '⏸ Pause' : '▶ Play'
+  if (playing) scheduleNext()
+  else { clearTimeout(timer); cancelAnimationFrame(progTimer) }
+}
+
+// ── Progress bar ─────────────────────────────────────────────────────────────
+function animateProgress() {
+  const dur = SCENES[current].duration
+  function tick() {
+    const elapsed = performance.now() - sceneStart
+    const pct = Math.min((elapsed/dur)*100, 100)
+    document.getElementById('progress').style.width = pct+'%'
+    if (pct < 100 && playing) progTimer = requestAnimationFrame(tick)
+    else if (pct >= 100) document.getElementById('progress').style.width = '0%'
+  }
+  progTimer = requestAnimationFrame(tick)
+}
+
+// ── Scene animations ─────────────────────────────────────────────────────────
+function runSceneAnimation(idx) {
+  const id = SCENES[idx].id
+  if (id === 'scene-save')      animSave()
+  if (id === 'scene-kanban')    animKanban()
+  if (id === 'scene-analytics') animAnalytics()
+}
+
+// ── SAVE animation ────────────────────────────────────────────────────────────
+function animSave() {
+  const ctx = document.getElementById('ctx')
+  const sp  = document.getElementById('sp')
+  const toast = document.getElementById('save-toast')
+  const titleEl = document.getElementById('sp-title')
+  const coEl    = document.getElementById('sp-co')
+  const saveBtn = document.getElementById('sp-save-btn')
+
+  ctx.classList.remove('show'); sp.classList.remove('show'); toast.classList.remove('show')
+  titleEl.textContent = ''; coEl.textContent = ''
+  saveBtn.textContent = 'Save Job →'; saveBtn.style.opacity = '1'
+
+  // Show context menu
+  setTimeout(() => ctx.classList.add('show'), 600)
+
+  // Show popup (simulate click)
+  setTimeout(() => {
+    ctx.classList.remove('show')
+    sp.classList.add('show')
+  }, 1800)
+
+  // Type title
+  const title = 'Senior Frontend Engineer'
+  let ti = 0
+  const typeTitle = setInterval(() => {
+    if (ti <= title.length) { titleEl.textContent = title.slice(0,ti); ti++ }
+    else clearInterval(typeTitle)
+  }, 60)
+
+  // Type company
+  setTimeout(() => {
+    const co = 'Stripe'
+    let ci = 0
+    const typeCo = setInterval(() => {
+      if (ci <= co.length) { coEl.textContent = co.slice(0,ci); ci++ }
+      else clearInterval(typeCo)
+    }, 80)
+  }, 3800)
+
+  // Save click
+  setTimeout(() => {
+    saveBtn.textContent = 'Saving…'
+    saveBtn.style.opacity = '0.7'
+  }, 5000)
+
+  setTimeout(() => {
+    sp.classList.remove('show')
+    toast.classList.add('show')
+  }, 5800)
+
+  setTimeout(() => toast.classList.remove('show'), 6800)
+}
+
+// ── KANBAN animation ──────────────────────────────────────────────────────────
+function animKanban() {
+  const flying = document.getElementById('flying')
+  const dragCard = document.getElementById('drag-card')
+  const dropZone = document.getElementById('drop-zone')
+  const intCnt   = document.getElementById('int-cnt')
+  const appCnt   = document.getElementById('app-cnt')
+
+  flying.style.display = 'none'
+  dragCard.style.opacity = '1'
+  dropZone.classList.remove('lit')
+  intCnt.textContent = '1'; appCnt.textContent = '2'
+
+  // Get positions
+  setTimeout(() => {
+    const boardRect = document.getElementById('scene-kanban').querySelector('.board').getBoundingClientRect()
+    const stageRect = document.getElementById('stage').getBoundingClientRect()
+
+    const cardRect = dragCard.getBoundingClientRect()
+    const dropRect = dropZone.getBoundingClientRect()
+
+    const startX = cardRect.left - stageRect.left
+    const startY = cardRect.top  - stageRect.top
+    const endX   = dropRect.left - stageRect.left
+    const endY   = dropRect.top  - stageRect.top
+
+    // Show flying card at start pos
+    flying.style.left = startX + 'px'
+    flying.style.top  = startY + 'px'
+    flying.style.display = 'block'
+    flying.style.transition = 'none'
+    dragCard.style.opacity = '0.25'
+
+    // Move to drop zone
+    setTimeout(() => {
+      flying.style.transition = 'left 0.9s cubic-bezier(0.34,1.3,0.64,1), top 0.9s cubic-bezier(0.34,1.3,0.64,1)'
+      flying.style.left = endX + 'px'
+      flying.style.top  = endY + 'px'
+      dropZone.classList.add('lit')
+    }, 200)
+
+    // Drop
+    setTimeout(() => {
+      flying.style.display = 'none'
+      dropZone.classList.remove('lit')
+      dragCard.style.opacity = '0'
+      intCnt.textContent = '2'
+      appCnt.textContent = '1'
+
+      // Insert card into interview col
+      const intCol = document.getElementById('col-int')
+      const newCard = document.createElement('div')
+      newCard.className = 'card'
+      newCard.innerHTML = '<div class="ct">Backend Dev</div><div class="cc">Netflix · Remote</div>'
+      newCard.style.opacity = '0'
+      newCard.style.transition = 'opacity 0.3s'
+      intCol.insertBefore(newCard, dropZone)
+      setTimeout(() => newCard.style.opacity = '1', 50)
+    }, 1300)
+
+  }, 800)
+}
+
+// ── ANALYTICS animation ───────────────────────────────────────────────────────
+function animAnalytics() {
+  // Reset bars
+  ['b-wish','b-app','b-int','b-off'].forEach(id => {
+    const el = document.getElementById(id)
+    if(el) { el.style.transition='none'; el.style.width='0%' }
+  })
+  ;[0,1,2,3,4,5,6,7].forEach(i => {
+    const el = document.getElementById('wb'+i)
+    if(el) { el.style.transition='none'; el.style.height='0%' }
+  })
+  document.getElementById('an-total').textContent = '0'
+  document.getElementById('an-resp').textContent  = '0%'
+  document.getElementById('an-int').textContent   = '0%'
+  document.getElementById('an-off').textContent   = '0%'
+
+  // Animate stat counters
+  function countUp(elId, target, suffix, delay) {
+    setTimeout(() => {
+      let val = 0
+      const step = Math.ceil(target/30)
+      const iv = setInterval(() => {
+        val = Math.min(val+step, target)
+        document.getElementById(elId).textContent = val + suffix
+        if(val >= target) clearInterval(iv)
+      }, 40)
+    }, delay)
+  }
+  countUp('an-total', 24, '',   400)
+  countUp('an-resp',  68, '%',  700)
+  countUp('an-int',   42, '%', 1000)
+  countUp('an-off',   12, '%', 1300)
+
+  // Animate bars
+  setTimeout(() => {
+    ['b-wish','b-app','b-int','b-off'].forEach((id,i) => {
+      const el = document.getElementById(id)
+      if(!el) return
+      const widths = ['50%','29%','17%','4%']
+      el.style.transition = `width 0.8s ease ${i*0.1}s`
+      el.style.width = widths[i]
+    })
+  }, 500)
+
+  // Weekly bars
+  const heights = ['30%','50%','45%','80%','60%','100%','70%','85%']
+  setTimeout(() => {
+    heights.forEach((h,i) => {
+      const el = document.getElementById('wb'+i)
+      if(!el) return
+      el.style.transition = `height 0.6s ease ${i*0.08}s`
+      el.style.height = h
+    })
+  }, 900)
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+goTo(0)
+</script>
+
+</body>
+</html>

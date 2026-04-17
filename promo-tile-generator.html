@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>JobTrail — Promo Tile Generator</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background:#070710;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      padding:40px 24px; color:white;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    h1 {
+      font-size:22px; font-weight:900; margin-bottom:6px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .hint { color:#4b5563; font-size:13px; margin-bottom:48px; }
+    .hint span { color:#6366f1; }
+    .tile-wrap { display:flex; flex-direction:column; align-items:center; gap:48px; }
+    .tile-label { color:#4b5563; font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; text-align:center; }
+    canvas { border-radius:8px; box-shadow:0 8px 40px rgba(99,102,241,0.25); }
+    button {
+      margin-top:14px; padding:10px 28px; border-radius:12px; border:none;
+      background:linear-gradient(135deg,#6366f1,#7c3aed); color:white;
+      font-size:13px; font-weight:700; cursor:pointer;
+      box-shadow:0 4px 12px rgba(99,102,241,0.35);
+      transition:opacity 0.15s,transform 0.15s; display:block;
+    }
+    button:hover { opacity:0.88; transform:scale(1.04); }
+    .download-all {
+      padding:14px 40px; font-size:15px; border-radius:14px; margin-top:40px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>JobTrail — Promo Tile Generator</h1>
+<p class="hint">Right-click canvas → <span>Save image as</span> OR use the Download buttons</p>
+
+<div class="tile-wrap">
+
+  <!-- Small promo 440×280 -->
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <p class="tile-label">Small Promo Tile — 440 × 280</p>
+    <canvas id="small" width="440" height="280"></canvas>
+    <button onclick="dl('small','jobtrail-promo-small.png')">Download 440×280</button>
+  </div>
+
+  <!-- Marquee 1400×560 -->
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <p class="tile-label">Marquee Promo Tile — 1400 × 560</p>
+    <canvas id="marquee" width="1400" height="560" style="width:700px;height:280px;"></canvas>
+    <button onclick="dl('marquee','jobtrail-promo-marquee.png')">Download 1400×560</button>
+  </div>
+
+</div>
+
+<button class="download-all" onclick="dlAll()">⬇ Download All</button>
+
+<script>
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath()
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r)
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r)
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y)
+  ctx.closePath()
+}
+
+function drawSparkle(ctx, x, y, size) {
+  ctx.save(); ctx.translate(x,y); ctx.fillStyle='rgba(255,255,255,0.6)'
+  for(let i=0;i<4;i++){
+    ctx.save(); ctx.rotate((Math.PI/2)*i)
+    ctx.beginPath()
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(size*0.2,size*0.2,0,size); ctx.quadraticCurveTo(-size*0.2,size*0.2,0,0)
+    ctx.fill(); ctx.restore()
+  }
+  ctx.restore()
+}
+
+function drawOrb(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0, color); g.addColorStop(1,'rgba(0,0,0,0)')
+  ctx.fillStyle = g
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill()
+}
+
+function drawFeaturePill(ctx, x, y, icon, text, w) {
+  roundRect(ctx,x,y,w,32,8)
+  ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill()
+  roundRect(ctx,x,y,w,32,8)
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1; ctx.stroke()
+  ctx.font=`500 13px -apple-system,sans-serif`; ctx.fillStyle='#9ca3af'
+  ctx.textBaseline='middle'; ctx.textAlign='left'
+  ctx.fillText(icon+' '+text, x+12, y+16)
+}
+
+// ── SMALL PROMO (440×280) ─────────────────────────────────────────────────────
+function drawSmall() {
+  const c = document.getElementById('small')
+  const ctx = c.getContext('2d')
+  const W=440, H=280
+
+  // BG
+  ctx.fillStyle='#0d0d18'; ctx.fillRect(0,0,W,H)
+
+  // Orbs
+  drawOrb(ctx, W*0.85, H*0.15, 160, 'rgba(99,102,241,0.18)')
+  drawOrb(ctx, W*0.1,  H*0.9,  120, 'rgba(139,92,246,0.12)')
+
+  // Top badge
+  roundRect(ctx, 28, 28, 120, 24, 12)
+  const badgeBg = ctx.createLinearGradient(28,28,148,28)
+  badgeBg.addColorStop(0,'rgba(99,102,241,0.25)'); badgeBg.addColorStop(1,'rgba(139,92,246,0.15)')
+  ctx.fillStyle=badgeBg; ctx.fill()
+  roundRect(ctx,28,28,120,24,12)
+  ctx.strokeStyle='rgba(99,102,241,0.4)'; ctx.lineWidth=1; ctx.stroke()
+  ctx.font='700 10px -apple-system,sans-serif'; ctx.fillStyle='#a5b4fc'
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('✦ Chrome Extension', 88, 40)
+
+  // Logo mark
+  roundRect(ctx, 28, 64, 44, 44, 12)
+  const logoGrad = ctx.createLinearGradient(28,64,72,108)
+  logoGrad.addColorStop(0,'#6366f1'); logoGrad.addColorStop(1,'#7c3aed')
+  ctx.fillStyle=logoGrad; ctx.fill()
+  ctx.font='900 16px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('JT',50,86)
+
+  // Headline
+  ctx.font='900 26px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('JobTrail', 28, 124)
+  ctx.font='500 13px -apple-system,sans-serif'; ctx.fillStyle='#6b7280'
+  ctx.fillText('Job Application Tracker for Chrome', 28, 158)
+
+  // Feature pills
+  drawFeaturePill(ctx, 28, 192, '💼', 'Save jobs in one click', 190)
+  drawFeaturePill(ctx, 228, 192, '📊', 'Track your pipeline', 180)
+  drawFeaturePill(ctx, 28, 232, '🗂️', 'Kanban & Analytics', 180)
+  drawFeaturePill(ctx, 228, 232, '✨', 'AI tools coming soon', 190)
+
+  // Sparkles
+  drawSparkle(ctx, W-48, 60, 10)
+  drawSparkle(ctx, W-90, 200, 7)
+  drawSparkle(ctx, 380, 150, 5)
+}
+
+// ── MARQUEE PROMO (1400×560) ──────────────────────────────────────────────────
+function drawMarquee() {
+  const c = document.getElementById('marquee')
+  const ctx = c.getContext('2d')
+  const W=1400, H=560
+
+  // BG
+  ctx.fillStyle='#0d0d18'; ctx.fillRect(0,0,W,H)
+
+  // Gradient sweep
+  const sweep = ctx.createLinearGradient(0,0,W,H)
+  sweep.addColorStop(0,'rgba(99,102,241,0.06)'); sweep.addColorStop(0.5,'rgba(0,0,0,0)'); sweep.addColorStop(1,'rgba(139,92,246,0.06)')
+  ctx.fillStyle=sweep; ctx.fillRect(0,0,W,H)
+
+  // Orbs
+  drawOrb(ctx, W*0.75, H*0.2, 320, 'rgba(99,102,241,0.14)')
+  drawOrb(ctx, W*0.2,  H*0.8, 260, 'rgba(139,92,246,0.1)')
+  drawOrb(ctx, W*0.5,  H*0.5, 200, 'rgba(99,102,241,0.04)')
+
+  // Left section — Branding
+  // Badge
+  roundRect(ctx,80,80,160,30,15)
+  const bg2 = ctx.createLinearGradient(80,80,240,80)
+  bg2.addColorStop(0,'rgba(99,102,241,0.25)'); bg2.addColorStop(1,'rgba(139,92,246,0.15)')
+  ctx.fillStyle=bg2; ctx.fill()
+  roundRect(ctx,80,80,160,30,15)
+  ctx.strokeStyle='rgba(99,102,241,0.4)'; ctx.lineWidth=1; ctx.stroke()
+  ctx.font='700 11px -apple-system,sans-serif'; ctx.fillStyle='#a5b4fc'
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('✦ Chrome Extension', 160, 95)
+
+  // Logo + name
+  roundRect(ctx,80,130,64,64,18)
+  const lg = ctx.createLinearGradient(80,130,144,194)
+  lg.addColorStop(0,'#4f46e5'); lg.addColorStop(1,'#7c3aed')
+  ctx.fillStyle=lg; ctx.fill()
+  // glow on logo
+  ctx.shadowColor='rgba(99,102,241,0.5)'; ctx.shadowBlur=20
+  roundRect(ctx,80,130,64,64,18); ctx.fillStyle=lg; ctx.fill()
+  ctx.shadowBlur=0; ctx.shadowColor='transparent'
+  ctx.font='900 22px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('JT',112,162)
+
+  ctx.font='900 52px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('JobTrail',160,130)
+
+  ctx.font='500 18px -apple-system,sans-serif'; ctx.fillStyle='#6b7280'
+  ctx.fillText('Job Application Tracker', 162, 194)
+
+  // Tagline
+  ctx.font='300 15px -apple-system,sans-serif'; ctx.fillStyle='#4b5563'
+  ctx.fillText('Save · Track · Analyze · Land your next role', 80, 280)
+
+  // Feature grid (left)
+  const features = [
+    ['💼','Save any job in one click','Right-click any listing to save instantly'],
+    ['🗂️','Kanban pipeline board','Drag & drop jobs between stages'],
+    ['📊','Analytics & insights','Response rate, interview rate & more'],
+    ['✨','AI tools coming soon','Cover letters, interview prep & more'],
+  ]
+  features.forEach(([icon, title, desc], i) => {
+    const col = i % 2, row = Math.floor(i/2)
+    const x = 80 + col * 320
+    const y = 330 + row * 90
+
+    roundRect(ctx,x,y,290,72,12)
+    ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.fill()
+    roundRect(ctx,x,y,290,72,12)
+    ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1; ctx.stroke()
+
+    ctx.font='500 20px -apple-system,sans-serif'; ctx.fillStyle='white'
+    ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(icon, x+14, y+12)
+
+    ctx.font='700 13px -apple-system,sans-serif'; ctx.fillStyle='#e5e7eb'
+    ctx.fillText(title, x+44, y+14)
+
+    ctx.font='400 11px -apple-system,sans-serif'; ctx.fillStyle='#6b7280'
+    ctx.fillText(desc, x+44, y+34)
+  })
+
+  // Right section — UI mockup
+  const mx = 760, my = 60, mw = 560, mh = 440
+  roundRect(ctx,mx,my,mw,mh,20)
+  ctx.fillStyle='#111118'; ctx.fill()
+  roundRect(ctx,mx,my,mw,mh,20)
+  ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1; ctx.stroke()
+
+  // Mockup header
+  roundRect(ctx,mx,my,mw,52,0)
+  ctx.fillStyle='#0d0d18'; ctx.fill()
+  ctx.beginPath(); ctx.moveTo(mx,my+52); ctx.lineTo(mx+mw,my+52)
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1; ctx.stroke()
+
+  ctx.font='700 14px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('Kanban Board', mx+20, my+26)
+
+  roundRect(ctx,mx+mw-100,my+14,84,24,8)
+  const addBg = ctx.createLinearGradient(mx+mw-100,0,mx+mw-16,0)
+  addBg.addColorStop(0,'#6366f1'); addBg.addColorStop(1,'#7c3aed')
+  ctx.fillStyle=addBg; ctx.fill()
+  ctx.font='700 11px -apple-system,sans-serif'; ctx.fillStyle='white'
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('+ Add Job',mx+mw-58,my+26)
+
+  // Kanban columns mock
+  const cols = [
+    {name:'Wishlist', color:'#60a5fa', cards:['Senior React Dev','Frontend Engineer'], count:3},
+    {name:'Applied',  color:'#fbbf24', cards:['Full Stack Eng.','Backend Dev'],        count:2},
+    {name:'Interview',color:'#a78bfa', cards:['Remote SWE'],                           count:1},
+    {name:'Offer',    color:'#34d399', cards:['Sr. Engineer'],                         count:1},
+  ]
+
+  cols.forEach((col, ci) => {
+    const cx2 = mx+16 + ci*(mw-32)/4
+    const cw = (mw-32)/4 - 8
+
+    // Col header
+    ctx.beginPath(); ctx.arc(cx2+8, my+74, 4, 0, Math.PI*2)
+    ctx.fillStyle=col.color; ctx.fill()
+    ctx.font='600 11px -apple-system,sans-serif'; ctx.fillStyle='#9ca3af'
+    ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(col.name, cx2+18, my+74)
+
+    roundRect(ctx,cx2+cw-24,my+66,20,16,8)
+    ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill()
+    ctx.font='600 10px -apple-system,sans-serif'; ctx.fillStyle='#4b5563'
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(col.count, cx2+cw-14, my+74)
+
+    // Cards
+    col.cards.forEach((card, idx) => {
+      const cy2 = my+92 + idx*72
+      roundRect(ctx,cx2,cy2,cw,60,8)
+      ctx.fillStyle = ci===2&&idx===0 ? 'rgba(99,102,241,0.08)' : '#0d0d18'; ctx.fill()
+      roundRect(ctx,cx2,cy2,cw,60,8)
+      ctx.strokeStyle = ci===2&&idx===0 ? 'rgba(99,102,241,0.3)' : 'rgba(255,255,255,0.06)'
+      ctx.lineWidth=1; ctx.stroke()
+      ctx.font='600 11px -apple-system,sans-serif'; ctx.fillStyle='#e5e7eb'
+      ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(card, cx2+10, cy2+10)
+      ctx.font='400 10px -apple-system,sans-serif'; ctx.fillStyle='#4b5563'
+      ctx.fillText(['Google','Stripe','Netflix','Vercel'][ci], cx2+10, cy2+30)
+    })
+  })
+
+  // Stat row at bottom of mockup
+  const statY = my + mh - 90
+  const statItems = [
+    {label:'Total', value:'12', color:'#e5e7eb'},
+    {label:'Response', value:'68%', color:'#60a5fa'},
+    {label:'Interviews', value:'42%', color:'#a78bfa'},
+    {label:'Offers', value:'12%', color:'#34d399'},
+  ]
+  statItems.forEach((s, i) => {
+    const sx = mx+16 + i*(mw-32)/4
+    const sw = (mw-32)/4 - 8
+    roundRect(ctx,sx,statY,sw,70,10)
+    ctx.fillStyle='#0d0d18'; ctx.fill()
+    roundRect(ctx,sx,statY,sw,70,10)
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1; ctx.stroke()
+    ctx.font='700 10px -apple-system,sans-serif'; ctx.fillStyle='#4b5563'
+    ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(s.label.toUpperCase(), sx+sw/2, statY+10)
+    ctx.font='900 22px -apple-system,sans-serif'; ctx.fillStyle=s.color
+    ctx.textBaseline='middle'; ctx.fillText(s.value, sx+sw/2, statY+48)
+  })
+
+  // Sparkles
+  drawSparkle(ctx, 680, 100, 14)
+  drawSparkle(ctx, 1340, 420, 10)
+  drawSparkle(ctx, 1300, 100, 8)
+  drawSparkle(ctx, 60, 500, 8)
+}
+
+// ── Download ──────────────────────────────────────────────────────────────────
+function dl(id, filename) {
+  const a = document.createElement('a')
+  a.href = document.getElementById(id).toDataURL('image/png')
+  a.download = filename; a.click()
+}
+function dlAll() {
+  dl('small','jobtrail-promo-small.png')
+  setTimeout(() => dl('marquee','jobtrail-promo-marquee.png'), 400)
+}
+
+drawSmall()
+drawMarquee()
+</script>
+</body>
+</html>
